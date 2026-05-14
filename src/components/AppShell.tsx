@@ -1,4 +1,13 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEventHandler,
+  type CSSProperties,
+  type ReactNode,
+} from 'react'
 import {
   applyResolvedTheme,
   getStoredThemePref,
@@ -6,8 +15,8 @@ import {
   setStoredThemePref,
   type ThemePref,
 } from '../lib/theme'
-import { exportTodosJson, importTodosFromJsonText } from '../lib/storage'
-import { useTodoStore } from '../stores/todoStore'
+import { accentColorsForKey } from '../lib/listAccents'
+import { useAppStore } from '../stores/appStore'
 import styles from './AppShell.module.css'
 
 type Props = { children: ReactNode }
@@ -27,8 +36,30 @@ function labelForTheme(pref: ThemePref): string {
 export function AppShell({ children }: Props) {
   const [themePref, setThemePref] = useState<ThemePref>(getStoredThemePref)
   const fileRef = useRef<HTMLInputElement>(null)
-  const todos = useTodoStore((s) => s.todos)
-  const importTodos = useTodoStore((s) => s.importTodos)
+  const exportJson = useAppStore((s) => s.exportJson)
+  const importJson = useAppStore((s) => s.importJson)
+  const activeView = useAppStore((s) => s.activeView)
+  const lists = useAppStore((s) => s.lists)
+
+  const title = useMemo(() => {
+    if (activeView.type === 'myDay') return 'My Day'
+    if (activeView.type === 'important') return 'Important'
+    const list = lists.find((l) => l.id === activeView.listId)
+    return list ? `${list.emoji ? `${list.emoji} ` : ''}${list.name}` : 'Tasks'
+  }, [activeView, lists])
+
+  const accentStyle = useMemo((): CSSProperties | undefined => {
+    if (activeView.type !== 'list') return undefined
+    const list = lists.find((l) => l.id === activeView.listId)
+    const c = accentColorsForKey(list?.accentKey)
+    if (!c) return undefined
+    return {
+      ['--accent' as string]: c.accent,
+      ['--accent-hover' as string]: c.accentHover,
+      ['--accent-pressed' as string]: c.accentPressed,
+      ['--focus-ring' as string]: c.focusRing,
+    }
+  }, [activeView, lists])
 
   const syncDom = useCallback((pref: ThemePref) => {
     applyResolvedTheme(resolveTheme(pref))
@@ -53,7 +84,7 @@ export function AppShell({ children }: Props) {
   }
 
   const onExport = () => {
-    const blob = new Blob([exportTodosJson(todos)], {
+    const blob = new Blob([exportJson()], {
       type: 'application/json',
     })
     const url = URL.createObjectURL(blob)
@@ -66,36 +97,33 @@ export function AppShell({ children }: Props) {
 
   const onPickImport = () => fileRef.current?.click()
 
-  const onImportFile: React.ChangeEventHandler<HTMLInputElement> = (e) => {
+  const onImportFile: ChangeEventHandler<HTMLInputElement> = (e) => {
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
     const reader = new FileReader()
     reader.onload = () => {
       const text = typeof reader.result === 'string' ? reader.result : ''
-      const parsed = importTodosFromJsonText(text)
-      if (!parsed) {
-        window.alert('That file could not be read as a valid todo export.')
-        return
-      }
       const ok = window.confirm(
-        'Replace all current tasks with the imported list?',
+        'Replace all lists and tasks with the imported data?',
       )
       if (!ok) return
-      importTodos(parsed)
+      if (!importJson(text)) {
+        window.alert('That file could not be read as a valid export.')
+      }
     }
     reader.readAsText(file)
   }
 
   return (
-    <div className={styles.shell}>
+    <div className={styles.shell} style={accentStyle}>
       <header className={styles.titleBar}>
         <div className={styles.controls} aria-hidden="true">
           <span className={styles.dot} />
           <span className={styles.dot} />
           <span className={styles.dot} />
         </div>
-        <div className={styles.title}>Tasks</div>
+        <div className={styles.title}>{title}</div>
         <div className={styles.actions}>
           <button
             type="button"
@@ -118,7 +146,7 @@ export function AppShell({ children }: Props) {
             className={styles.hiddenInput}
             type="file"
             accept="application/json,.json"
-            aria-label="Import todos from JSON file"
+            aria-label="Import app data from JSON file"
             onChange={onImportFile}
           />
           <button

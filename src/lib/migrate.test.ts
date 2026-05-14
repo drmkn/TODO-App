@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { migrateToTodos } from './migrate'
+import { migrateToTodos, parsePersistedToAppState } from './migrate'
 import type { Todo } from './todoTypes'
 
 const sample: Todo = {
@@ -29,5 +29,33 @@ describe('migrateToTodos', () => {
 
   it('returns empty array for empty valid array', () => {
     expect(migrateToTodos([])).toEqual([])
+  })
+})
+
+describe('parsePersistedToAppState', () => {
+  it('parses v2 envelope', () => {
+    const state = parsePersistedToAppState({
+      version: 2,
+      lists: [{ id: 'L', name: 'Tasks' }],
+      tasks: [
+        {
+          id: 't',
+          title: 'a',
+          completed: false,
+          createdAt: 1,
+          listId: 'L',
+          important: false,
+          myDayPinDate: null,
+          dueDate: null,
+          reminderAt: null,
+          recurrence: null,
+          steps: [],
+          tags: [],
+        },
+      ],
+      settings: { showImportantNav: true, showCompleted: true },
+    })
+    expect(state?.tasks).toHaveLength(1)
+    expect(state?.lists[0].id).toBe('L')
   })
 })

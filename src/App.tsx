@@ -1,14 +1,10 @@
 import { AppShell } from './components/AppShell'
-import { QuickAdd } from './components/QuickAdd'
-import { FilterTabs } from './components/FilterTabs'
-import { TodoList } from './components/TodoList'
+import { AppLayout } from './components/AppLayout'
 
 export default function App() {
   return (
     <AppShell>
-      <QuickAdd />
-      <FilterTabs />
-      <TodoList />
+      <AppLayout />
     </AppShell>
   )
 }
