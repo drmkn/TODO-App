@@ -1,0 +1,112 @@
+.row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  outline: none;
+  transition:
+    border-color var(--transition-fast),
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+  animation: rowIn var(--transition-fast) ease-out;
+}
+
+.row:hover {
+  border-color: var(--border-strong);
+}
+
+.row:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.rowSelected {
+  border-color: var(--accent);
+}
+
+@keyframes rowIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.checkbox {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.title {
+  min-width: 0;
+  font-size: 14px;
+  color: var(--text-primary);
+  cursor: default;
+}
+
+.titleDone {
+  min-width: 0;
+  font-size: 14px;
+  text-decoration: line-through;
+  color: var(--text-tertiary);
+  cursor: default;
+}
+
+.titleBtn {
+  min-width: 0;
+  font-size: 14px;
+  color: var(--text-primary);
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: text;
+}
+
+.titleBtnDone {
+  min-width: 0;
+  font-size: 14px;
+  color: var(--text-tertiary);
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: text;
+  text-decoration: line-through;
+}
+
+.editInput {
+  width: 100%;
+  min-height: 32px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text-primary);
+}
+
+.delete {
+  min-height: 32px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--danger);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.delete:hover {
+  border-color: var(--danger);
+}
